@@ -1,0 +1,46 @@
+# Gold Elite V6.1 — Parameter Configuration
+# Edit these values to tune the system without touching Python code.
+# Restart the terminal after changes.
+
+scoring:
+  min_confirm_score: 12   # Min Gate 2 confirmation score
+  min_net_score: 5            # Min net (bull-bear) score
+
+risk:
+  sl_mult: 1.5         # SL = entry ± ATR×sl_mult
+  tp1_mult: 2.0        # TP1 = entry ± SL_dist×tp1_mult
+  tp2_mult: 3.5        # TP2 = entry ± SL_dist×tp2_mult
+  max_sl_atr_mult: 3.0  # Maximum SL distance in ATR units
+
+protection:
+  base_cooldown: 4          # Bars between signals (min)
+  max_signals_session: 3  # Max signals per kill zone
+  strict_chop: true        # Block signals in choppy regime
+  strict_lowvol: true      # Block signals in low vol
+  strict_repeats: true     # Block consecutive same-direction
+
+structure:
+  ema_fast: 9
+  ema_mid: 21
+  ema_slow: 50
+  bb_len: 20
+  bb_mult: 2.0
+  swing_lb: 5
+
+momentum:
+  rsi_len: 14
+  macd_fast: 12
+  macd_slow: 26
+  macd_sig: 9
+  stoch_len: 14
+
+account:
+  risk_per_trade_pct: 1.5  # % of balance per trade
+  max_open_positions: 1
+
+gold:
+  use_killzones: true
+  use_round_nums: true
+  round_proximity: 5.0
+
+# news_filter_key: YOUR_FINNHUB_API_KEY  # Optional — get free key at finnhub.io

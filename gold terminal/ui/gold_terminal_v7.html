@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GOLD ELITE V7 · XAU/USD</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Orbitron:wght@700;900&display=swap');
+:root{
+  --bg:#060A12;--bg2:#0B1220;--bg3:#0F1828;--brd:#1A2840;--brd2:#243A5A;
+  --gold:#FFD166;--gold2:#F0A500;--gold3:#C8841A;
+  --grn:#00E5A0;--grn2:#00C870;--grn3:#009955;
+  --red:#FF4560;--red2:#CC2040;--red3:#8B0A2A;
+  --blu:#00B4D8;--blu2:#0090B8;--pur:#9C6FFF;--org:#FF8C42;
+  --dim:#1E3050;--dim2:#162438;
+  --txt:#B0C4DC;--txt2:#607890;--txt3:#304860;
+  --atr:#FFD166;
+}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;}
+html,body{height:100vh;overflow:hidden;background:var(--bg);color:var(--txt);font-family:'JetBrains Mono',monospace;}
+
+/* ── HEADER ──────────────────────────────────────────────────── */
+#hdr{height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;
+  background:var(--bg2);border-bottom:1px solid var(--brd);flex-shrink:0;position:relative;z-index:100;}
+#logo{font-family:'Orbitron',sans-serif;font-weight:900;font-size:10px;
+  letter-spacing:3px;color:var(--gold);white-space:nowrap;}
+.hd-sep{width:1px;height:20px;background:var(--brd2);flex-shrink:0;}
+#sym-tf{display:flex;align-items:center;gap:6px;}
+#sym{font-family:'Orbitron',sans-serif;font-weight:700;font-size:11px;color:#fff;letter-spacing:1px;}
+.tf-btns{display:flex;gap:2px;}
+.tf-btn{padding:3px 8px;border-radius:3px;font-size:9px;font-weight:600;letter-spacing:1px;
+  border:1px solid var(--brd2);background:transparent;color:var(--txt2);cursor:pointer;transition:all .15s;}
+.tf-btn.active,.tf-btn:hover{background:var(--gold);color:#000;border-color:var(--gold);}
+#price-area{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+#cur-price{font-size:22px;font-weight:700;color:var(--gold);letter-spacing:1px;font-variant-numeric:tabular-nums;}
+#cur-chg{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;}
+.up{color:var(--grn);}.dn{color:var(--red);}
+.up-bg{background:rgba(0,229,160,.15);color:var(--grn);}
+.dn-bg{background:rgba(255,69,96,.15);color:var(--red);}
+#ohlc-row{display:flex;gap:10px;font-size:9px;color:var(--txt2);}
+#ohlc-row span{color:var(--txt);}
+#atr-val{font-size:9px;color:var(--org);font-weight:600;}
+.ind-btns{display:flex;gap:3px;margin-left:4px;}
+.ind-btn{padding:2px 6px;border-radius:2px;font-size:8px;letter-spacing:.5px;
+  border:1px solid var(--brd2);background:transparent;color:var(--txt2);cursor:pointer;}
+.ind-btn.on{background:rgba(255,209,102,.15);color:var(--gold);border-color:var(--gold);}
+#hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+#conn-badge{padding:2px 7px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+.conn-live{background:rgba(0,229,160,.2);color:var(--grn);border:1px solid var(--grn3);}
+.conn-demo{background:rgba(255,140,66,.15);color:var(--org);border:1px solid #664422;}
+.conn-off{background:rgba(255,69,96,.15);color:var(--red);border:1px solid var(--red3);}
+#session-badge{padding:2px 7px;border-radius:3px;font-size:8px;font-weight:600;letter-spacing:1px;background:rgba(0,180,216,.2);color:var(--blu);}
+#time-utc{font-size:9px;color:var(--txt2);}
+
+/* ── MAIN GRID ───────────────────────────────────────────────── */
+#main{display:grid;grid-template-columns:1fr 96px 220px;flex:1;min-height:0;overflow:hidden;}
+
+/* ── CHART AREA ──────────────────────────────────────────────── */
+#chart-area{display:flex;flex-direction:column;overflow:hidden;position:relative;}
+#chart-wrap{flex:1;position:relative;overflow:hidden;}
+#chart-canvas{display:block;width:100%;height:100%;}
+#vol-wrap{height:72px;position:relative;border-top:1px solid var(--brd);overflow:hidden;}
+#vol-canvas{display:block;width:100%;height:100%;}
+#crosshair-info{position:absolute;top:8px;left:10px;background:rgba(6,10,18,.85);
+  border:1px solid var(--brd2);border-radius:4px;padding:4px 8px;font-size:9px;
+  color:var(--txt);pointer-events:none;display:none;z-index:50;}
+
+/* ── DOM PANEL ───────────────────────────────────────────────── */
+#dom-panel{background:var(--bg2);border-left:1px solid var(--brd);border-right:1px solid var(--brd);
+  display:flex;flex-direction:column;overflow:hidden;}
+.panel-hdr{padding:5px 7px;font-size:8px;font-weight:700;letter-spacing:2px;
+  color:var(--txt2);border-bottom:1px solid var(--brd);background:var(--bg3);text-transform:uppercase;
+  display:flex;align-items:center;gap:5px;}
+.panel-hdr .dot{width:6px;height:6px;border-radius:50%;}
+.dot-gold{background:var(--gold);}
+.dot-grn{background:var(--grn);}
+.dot-red{background:var(--red);}
+.dot-blu{background:var(--blu);}
+#dom-content{flex:1;overflow-y:auto;scrollbar-width:none;}
+#dom-content::-webkit-scrollbar{display:none;}
+.dom-row{display:flex;align-items:center;justify-content:space-between;
+  padding:1.5px 7px;font-size:9px;font-variant-numeric:tabular-nums;position:relative;cursor:default;}
+.dom-row:hover{background:rgba(255,255,255,.03);}
+.dom-bar{position:absolute;right:0;top:0;bottom:0;opacity:.18;pointer-events:none;}
+.dom-ask .dom-bar{background:var(--red);}
+.dom-bid .dom-bar{background:var(--grn);}
+.dom-ask .dom-price{color:#FF8898;}
+.dom-bid .dom-price{color:#6EFACC;}
+.dom-qty{color:var(--txt2);font-size:8px;}
+.dom-mid{background:var(--dim2);padding:3px 7px;display:flex;align-items:center;justify-content:space-between;
+  font-size:9px;font-weight:700;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd);}
+.dom-mid-price{color:var(--gold);}
+.dom-spread{color:var(--txt2);font-size:8px;}
+.dom-wall{border:1px solid rgba(255,209,102,.4) !important;background:rgba(255,209,102,.05) !important;}
+.dom-ask.dom-wall .dom-price{color:var(--gold)!important;}
+
+/* ── RIGHT V6.1 PANEL ────────────────────────────────────────── */
+#v61-panel{background:var(--bg2);display:flex;flex-direction:column;overflow:hidden;}
+#v61-scroll{flex:1;overflow-y:auto;scrollbar-width:none;}
+#v61-scroll::-webkit-scrollbar{display:none;}
+.v61-section{border-bottom:1px solid var(--brd);}
+.v61-sec-hdr{padding:4px 8px;font-size:8px;font-weight:700;letter-spacing:2px;
+  color:var(--txt2);background:var(--bg3);display:flex;align-items:center;gap:5px;cursor:pointer;}
+.v61-sec-hdr .sec-icon{font-size:9px;}
+.v61-row{display:grid;grid-template-columns:1fr auto;align-items:center;
+  padding:2.5px 8px;font-size:8px;gap:4px;}
+.v61-label{color:var(--txt2);}
+.v61-val{font-size:8px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;}
+.v61-val.bull{color:var(--grn);}
+.v61-val.bear{color:var(--red);}
+.v61-val.neut{color:var(--txt2);}
+.v61-val.gold{color:var(--gold);}
+.v61-val.warn{color:var(--org);}
+.v61-val.ok{color:var(--grn);}
+.v61-val.block{color:var(--red);}
+
+/* ── BOTTOM AREA ─────────────────────────────────────────────── */
+#bottom{height:200px;display:grid;grid-template-columns:1fr 1fr 1fr;
+  border-top:1px solid var(--brd);flex-shrink:0;overflow:hidden;}
+
+/* ── SIGNALS PANEL ───────────────────────────────────────────── */
+#sig-panel{background:var(--bg2);border-right:1px solid var(--brd);overflow:hidden;display:flex;flex-direction:column;}
+#sig-list{flex:1;overflow-y:auto;scrollbar-width:none;}
+#sig-list::-webkit-scrollbar{display:none;}
+.sig-item{padding:5px 8px;border-bottom:1px solid rgba(26,40,64,.6);cursor:pointer;transition:background .1s;}
+.sig-item:hover{background:rgba(255,255,255,.03);}
+.sig-dir{font-size:9px;font-weight:700;letter-spacing:1px;}
+.sig-dir.long{color:var(--grn);}
+.sig-dir.short{color:var(--red);}
+.sig-quality{font-size:8px;font-weight:600;margin-left:5px;}
+.sig-q-sp{color:#FFD700;}
+.sig-q-st{color:var(--grn);}
+.sig-q-b{color:var(--grn2);}
+.sig-q-c{color:var(--txt);}
+.sig-meta{font-size:7.5px;color:var(--txt2);margin-top:2px;}
+.sig-levels{font-size:7.5px;margin-top:1px;}
+.sig-entry{color:var(--gold);}
+.sig-sl{color:var(--red);}
+.sig-tp{color:var(--grn);}
+.sig-rr{color:var(--pur);}
+.sig-modules{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px;}
+.sig-tag{padding:1px 4px;border-radius:2px;font-size:7px;background:rgba(255,255,255,.06);color:var(--txt2);}
+.sig-tag.active{background:rgba(0,180,216,.15);color:var(--blu);}
+
+/* ── NEWS PANEL ──────────────────────────────────────────────── */
+#news-panel{background:var(--bg2);border-right:1px solid var(--brd);overflow:hidden;display:flex;flex-direction:column;}
+#news-list{flex:1;overflow-y:auto;padding:4px;scrollbar-width:none;}
+#news-list::-webkit-scrollbar{display:none;}
+.news-item{padding:5px 6px;border-bottom:1px solid rgba(26,40,64,.5);cursor:pointer;}
+.news-item:hover{background:rgba(255,255,255,.02);}
+.news-title{font-size:8px;color:var(--txt);line-height:1.4;}
+.news-meta{font-size:7px;color:var(--txt2);margin-top:2px;display:flex;align-items:center;gap:5px;}
+.news-src{color:var(--gold);font-weight:600;}
+.news-impact{padding:1px 4px;border-radius:2px;font-size:7px;font-weight:700;}
+.news-high{background:rgba(255,69,96,.2);color:var(--red);}
+.news-med{background:rgba(255,140,66,.2);color:var(--org);}
+.news-low{background:rgba(96,120,144,.2);color:var(--txt2);}
+#news-refresh{margin:4px;padding:4px;background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.3);
+  border-radius:3px;color:var(--blu);font-size:8px;cursor:pointer;text-align:center;
+  font-family:'JetBrains Mono',monospace;}
+#news-refresh:hover{background:rgba(0,180,216,.2);}
+
+/* ── CLAUDE AI PANEL ─────────────────────────────────────────── */
+#ai-panel{background:var(--bg2);display:flex;flex-direction:column;overflow:hidden;}
+#ai-content{flex:1;overflow-y:auto;padding:6px;scrollbar-width:none;font-size:8px;line-height:1.5;}
+#ai-content::-webkit-scrollbar{display:none;}
+#ai-input-row{display:flex;gap:4px;padding:4px;border-top:1px solid var(--brd);}
+#ai-input{flex:1;background:var(--dim2);border:1px solid var(--brd2);border-radius:3px;
+  color:var(--txt);font-size:8px;padding:4px 6px;font-family:'JetBrains Mono',monospace;resize:none;}
+#ai-input::placeholder{color:var(--txt3);}
+#ai-send{padding:4px 8px;background:rgba(255,209,102,.15);border:1px solid var(--gold3);
+  border-radius:3px;color:var(--gold);font-size:8px;cursor:pointer;font-family:'JetBrains Mono',monospace;
+  white-space:nowrap;}
+#ai-send:hover{background:rgba(255,209,102,.25);}
+.ai-msg{margin-bottom:6px;}
+.ai-msg-user{color:var(--gold);font-weight:600;}
+.ai-msg-claude{color:var(--txt);}
+.ai-msg-sys{color:var(--txt2);font-style:italic;}
+.ai-loading{display:flex;align-items:center;gap:4px;color:var(--txt2);}
+.ai-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);animation:ai-pulse 1s ease-in-out infinite;}
+.ai-dot:nth-child(2){animation-delay:.2s;}
+.ai-dot:nth-child(3){animation-delay:.4s;}
+@keyframes ai-pulse{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ── SIGNAL OVERLAY ──────────────────────────────────────────── */
+.sig-overlay{position:absolute;border-radius:4px;padding:5px 7px;font-size:8px;
+  pointer-events:auto;cursor:pointer;z-index:40;line-height:1.4;min-width:140px;
+  border:1px solid rgba(255,255,255,.1);}
+.sig-overlay.long-ov{background:rgba(0,40,20,.95);border-color:rgba(0,229,160,.3);}
+.sig-overlay.short-ov{background:rgba(40,0,10,.95);border-color:rgba(255,69,96,.3);}
+.sig-ov-dir{font-weight:700;display:flex;align-items:center;gap:4px;font-size:9px;margin-bottom:2px;}
+.sig-ov-scores{font-size:7.5px;color:var(--txt2);}
+.sig-ov-rr{font-size:7.5px;color:var(--pur);}
+.sig-ov-tags{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px;}
+.sig-ov-tag{padding:1px 4px;background:rgba(255,255,255,.07);border-radius:2px;font-size:7px;color:var(--txt2);}
+
+/* ── SCROLL & MISC ───────────────────────────────────────────── */
+#main,#bottom,#chart-area,#sig-panel,#news-panel,#ai-panel{display:flex;flex-direction:column;}
+#main{flex-direction:row;flex:1;min-height:0;}
+body{display:flex;flex-direction:column;height:100vh;}
+.pulse{animation:pulse .6s ease-out;}
+@keyframes pulse{0%{opacity:1}50%{opacity:.4}100%{opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
+<div id="hdr">
+  <div id="logo">GOLD ELITE</div>
+  <div class="hd-sep"></div>
+  <div id="sym-tf">
+    <div id="sym">XAU/USD</div>
+    <div class="tf-btns">
+      <button class="tf-btn" onclick="setTF('1m')">1M</button>
+      <button class="tf-btn active" onclick="setTF('5m')">5M</button>
+      <button class="tf-btn" onclick="setTF('15m')">15M</button>
+      <button class="tf-btn" onclick="setTF('1h')">1H</button>
+      <button class="tf-btn" onclick="setTF('4h')">4H</button>
+      <button class="tf-btn" onclick="setTF('D')">D</button>
+    </div>
+  </div>
+  <div class="hd-sep"></div>
+  <div id="price-area">
+    <div id="cur-price">——.——</div>
+    <div id="cur-chg">——</div>
+  </div>
+  <div class="hd-sep"></div>
+  <div id="ohlc-row">
+    O:<span id="o-val">—</span>&nbsp;
+    H:<span id="h-val">—</span>&nbsp;
+    L:<span id="l-val">—</span>&nbsp;
+    C:<span id="c-val">—</span>&nbsp;
+    ATR:<span id="atr-val">—</span>
+  </div>
+  <div class="hd-sep"></div>
+  <div class="ind-btns">
+    <button class="ind-btn on" id="btn-ema9" onclick="toggleInd('ema9')">EMA9</button>
+    <button class="ind-btn on" id="btn-ema21" onclick="toggleInd('ema21')">EMA21</button>
+    <button class="ind-btn on" id="btn-ema50" onclick="toggleInd('ema50')">EMA50</button>
+    <button class="ind-btn on" id="btn-vwap" onclick="toggleInd('vwap')">VWAP</button>
+    <button class="ind-btn on" id="btn-bb" onclick="toggleInd('bb')">BB</button>
+    <button class="ind-btn on" id="btn-ob" onclick="toggleInd('ob')">OB</button>
+    <button class="ind-btn on" id="btn-signals" onclick="toggleInd('signals')">SIGNALS</button>
+    <button class="ind-btn on" id="btn-levels" onclick="toggleInd('levels')">LEVELS</button>
+  </div>
+  <div id="hdr-right">
+    <span id="session-badge">— SESSION —</span>
+    <span id="time-utc">00:00:00 UTC</span>
+    <div class="hd-sep"></div>
+    <span id="conn-badge" class="conn-demo">DEMO</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ MAIN ═════════════════════════════ -->
+<div id="main">
+
+  <!-- CHART AREA -->
+  <div id="chart-area">
+    <div id="chart-wrap">
+      <canvas id="chart-canvas"></canvas>
+      <div id="crosshair-info"></div>
+    </div>
+    <div id="vol-wrap">
+      <canvas id="vol-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- DOM / ORDER BOOK -->
+  <div id="dom-panel">
+    <div class="panel-hdr"><span class="dot dot-red"></span>ORDER BOOK</div>
+    <div id="dom-content"></div>
+  </div>
+
+  <!-- V6.1 ANALYTICS PANEL -->
+  <div id="v61-panel">
+    <div class="panel-hdr"><span class="dot dot-gold"></span>GOLD V6.1 · MULTI-LOGIC</div>
+    <div id="v61-scroll">
+      <!-- GATES -->
+      <div class="v61-section">
+        <div class="v61-sec-hdr"><span class="sec-icon">⬛</span>GATES</div>
+        <div class="v61-row"><span class="v61-label">Gate 1 (Structure)</span><span class="v61-val neut" id="v-gate1">—</span></div>
+        <div class="v61-row"><span class="v61-label">Gate 2 (Confirm)</span><span class="v61-val neut" id="v-gate2">—</span></div>
+      </div>
+      <!-- MODULES -->
+      <div class="v61-section">
+        <div class="v61-sec-hdr"><span class="sec-icon">🎯</span>MODULES</div>
+        <div class="v61-row"><span class="v61-label">Bull Modules</span><span class="v61-val bull" id="v-mod-bull">None</span></div>
+        <div class="v61-row"><span class="v61-label">Bear Modules</span><span class="v61-val bear" id="v-mod-bear">None</span></div>
+      </div>
+      <!-- FILTERS -->
+      <div class="v61-section">
+        <div class="v61-sec-hdr"><span class="sec-icon">🛡️</span>FILTERS</div>
+        <div class="v61-row"><span class="v61-label">Chop</span><span class="v61-val ok" id="v-chop">✅</span></div>
+        <div class="v61-row"><span class="v61-label">Cooldown</span><span class="v61-val ok" id="v-cooldown">✅</span></div>
+        <div class="v61-row"><span class="v61-label">Kill Zone</span><span class="v61-val ok" id="v-kz">✅ IN</span></div>
+      </div>
+      <!-- GOLD CONTEXT -->
+      <div class="v61-section">
+        <div class="v61-sec-hdr"><span class="sec-icon">🥇</span>GOLD CONTEXT</div>
+        <div class="v61-row"><span class="v61-label">Session</span><span class="v61-val blu" id="v-session">—</span></div>
+        <div class="v61-row"><span class="v61-label">Daily Bias</span><span class="v61-val neut" id="v-bias">⚪ NONE</span></div>
+        <div class="v61-row"><span class="v61-label">Round #</span><span class="v61-val gold" id="v-round">—</span></div>
+        <div class="v61-row"><span class="v61-label">Regime</span><span class="v61-val neut" id="v-regime">—</span></div>
+        <div class="v61-row"><span class="v61-label">Vol State</span><span class="v61-val neut" id="v-volstate">—</span></div>
+      </div>
+      <!-- STRUCTURE -->
+      <div class="v61-section">
+        <div class="v61-sec-hdr"><span class="sec-icon">🏗️</span>STRUCT</div>
+        <div class="v61-row"><span class="v61-label">EMA Stack</span><span class="v61-val neut" id="v-emastack">⚪ MIX</span></div>
+        <div class="v61-row"><span class="v61-label">ADX</span><span class="v61-val neut" id="v-adx">—</span></div>
+        <div class="v61-row"><span class="v61-label">OB Zone</span><span class="v61-val neut" id="v-ob">—</span></div>
+        <div class="v61-row"><span class="v61-label">Choppiness</span><span class="v61-val neut" id="v-chop2">—</span></div>
+      </div>
+      <!-- MOMENTUM -->
+      <div class="v61-section">
+        <div class="v61-sec-hdr"><span class="sec-icon">⚡</span>MOMENTUM</div>
+        <div class="v61-row"><span class="v61-label">RSI</span><span class="v61-val gold" id="v-rsi">—</span></div>
+        <div class="v61-row"><span class="v61-label">MACD</span><span class="v61-val neut" id="v-macd">—</span></div>
+        <div class="v61-row"><span class="v61-label">Stoch %K</span><span class="v61-val gold" id="v-stoch">—</span></div>
+        <div class="v61-row"><span class="v61-label">RVOL</span><span class="v61-val neut" id="v-rvol">—</span></div>
+        <div class="v61-row"><span class="v61-label">MFI</span><span class="v61-val neut" id="v-mfi">—</span></div>
+      </div>
+      <!-- SCORES -->
+      <div class="v61-section">
+        <div class="v61-sec-hdr"><span class="sec-icon">📊</span>SCORES</div>
+        <div class="v61-row"><span class="v61-label">BULL</span><span class="v61-val bull" id="v-bull-score">S:0 C:0 T:0</span></div>
+        <div class="v61-row"><span class="v61-label">BEAR</span><span class="v61-val bear" id="v-bear-score">S:0 C:0 T:0</span></div>
+        <div class="v61-row"><span class="v61-label">NET</span><span class="v61-val neut" id="v-net-score">0</span></div>
+        <div class="v61-row"><span class="v61-label">Signal</span><span class="v61-val gold" id="v-sig-label" style="font-size:9px;font-weight:700;">WAIT</span></div>
+      </div>
+      <!-- MTF ALIGNMENT -->
+      <div class="v61-section">
+        <div class="v61-sec-hdr"><span class="sec-icon">📡</span>MTF ALIGN</div>
+        <div class="v61-row"><span class="v61-label">1H Bias</span><span class="v61-val neut" id="v-1h">—</span></div>
+        <div class="v61-row"><span class="v61-label">4H Bias</span><span class="v61-val neut" id="v-4h">—</span></div>
+        <div class="v61-row"><span class="v61-label">Daily Trend</span><span class="v61-val neut" id="v-d">—</span></div>
+        <div class="v61-row"><span class="v61-label">MTF Align</span><span class="v61-val neut" id="v-mtf-align">—</span></div>
+      </div>
+      <!-- TRADE LEVELS -->
+      <div class="v61-section">
+        <div class="v61-sec-hdr"><span class="sec-icon">💹</span>LAST SIGNAL</div>
+        <div class="v61-row"><span class="v61-label">Entry</span><span class="v61-val gold" id="v-entry">—</span></div>
+        <div class="v61-row"><span class="v61-label">SL</span><span class="v61-val bear" id="v-sl">—</span></div>
+        <div class="v61-row"><span class="v61-label">TP1</span><span class="v61-val bull" id="v-tp1">—</span></div>
+        <div class="v61-row"><span class="v61-label">TP2</span><span class="v61-val bull" id="v-tp2">—</span></div>
+        <div class="v61-row"><span class="v61-label">R:R</span><span class="v61-val pur" style="color:var(--pur)" id="v-rr">—</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ BOTTOM ════════════════════════════ -->
+<div id="bottom">
+  <!-- SIGNALS -->
+  <div id="sig-panel">
+    <div class="panel-hdr"><span class="dot dot-grn"></span>SEÑALES · GOLD V6.1</div>
+    <div id="sig-list"></div>
+  </div>
+  <!-- NEWS -->
+  <div id="news-panel">
+    <div class="panel-hdr"><span class="dot dot-gold"></span>NOTICIAS ORO</div>
+    <button id="news-refresh" onclick="fetchNews()">🔍 Buscar noticias con Claude AI</button>
+    <div id="news-list"></div>
+  </div>
+  <!-- CLAUDE AI -->
+  <div id="ai-panel">
+    <div class="panel-hdr"><span class="dot dot-blu"></span>CLAUDE AI · ANÁLISIS</div>
+    <div id="ai-content">
+      <div class="ai-msg ai-msg-sys">Claude AI listo. Cargando datos de mercado...</div>
+    </div>
+    <div id="ai-input-row">
+      <textarea id="ai-input" rows="2" placeholder="Pregunta sobre el mercado..."></textarea>
+      <button id="ai-send" onclick="sendAI()">ASK<br>AI</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// GOLD TERMINAL V7 — Full Analysis Engine
+// ═══════════════════════════════════════════════════════════════════
+
+const WS_URL = 'ws://127.0.0.1:__WS_PORT__';
+
+// ─── STATE ────────────────────────────────────────────────────────
+const S = {
+  candles: [], forming: null, bid: 0, ask: 0,
+  atr: 0, regime: 'RANGING', session: '—',
+  levels: {}, trade: {}, flow: {},
+  signals: [], tf: '5m',
+  analysis: { rsi:0, macd:0, adx:0, stoch:0, chop:0, rvol:0,
+    bull_score:0, bear_score:0, net_score:0,
+    struct_bull:0, struct_bear:0, ema_bull:false, ema_bear:false,
+    ob_bull:false, ob_bear:false, gate1_bull:false, gate1_bear:false,
+    gate2_bull:false, gate2_bear:false,
+    mod_bull:'', mod_bear:'', daily_bias:0, vol_state:'NORMAL' },
+  lastSig: null, connected: false, viewOff: 0, viewBars: 120,
+  crosshair: -1, inds: {ema9:true,ema21:true,ema50:true,vwap:true,bb:true,ob:true,signals:true,levels:true},
+  wsData: false
+};
+
+// ─── CANVAS SETUP ─────────────────────────────────────────────────
+const cChart = document.getElementById('chart-canvas');
+const ctx = cChart.getContext('2d');
+const cVol = document.getElementById('vol-canvas');
+const ctxV = cVol.getContext('2d');
+
+// Colors
+const C = {
+  bg:'#060A12',bg2:'#0B1220',bg3:'#0F1828',
+  grid:'rgba(30,48,80,.5)',ax:'rgba(36,58,90,.8)',
+  bull:'#00C870',bullS:'#00E5A0',bullD:'rgba(0,200,112,.3)',
+  bear:'#CC2040',bearS:'#FF4560',bearD:'rgba(255,69,96,.3)',
+  doji:'#888',e9:'#FF8C42',e21:'#EF5350',e50:'#9C6FFF',
+  vwap:'#00B4D8',bbu:'rgba(239,83,80,.5)',bbl:'rgba(0,229,160,.5)',
+  bbfill:'rgba(150,150,150,.04)',
+  gold:'#FFD166',sl:'#FF4560',tp:'#00E5A0',entry:'#FFD166',
+  wo:'#00B4D8',pdh:'#9C6FFF',pdl:'#9C6FFF',ldo:'rgba(255,209,102,.6)',
+  vbull:'rgba(0,200,112,.6)',vbear:'rgba(255,69,96,.5)',vspike:'#FFD166',
+  gTxt:'rgba(96,120,144,.9)',fBull:'rgba(0,40,20,.8)',fBear:'rgba(40,0,10,.8)'
+};
+
+// ─── MATH HELPERS ─────────────────────────────────────────────────
+function ema(arr, p) {
+  if (!arr.length) return [];
+  const k = 2/(p+1); let e = arr[0], out = [e];
+  for (let i=1;i<arr.length;i++){e = arr[i]*k+e*(1-k); out.push(e);}
+  return out;
+}
+function sma(arr, p) {
+  return arr.map((_,i) => i<p-1?NaN:arr.slice(i-p+1,i+1).reduce((a,b)=>a+b)/p);
+}
+function stddev(arr, p) {
+  return arr.map((_,i)=>{
+    if(i<p-1)return NaN;
+    const s=arr.slice(i-p+1,i+1),m=s.reduce((a,b)=>a+b)/p;
+    return Math.sqrt(s.reduce((a,b)=>a+(b-m)**2,0)/p);
+  });
+}
+function calcATR(hi,lo,cl,p=14) {
+  const tr=hi.map((h,i)=>i===0?h-lo[i]:Math.max(h-lo[i],Math.abs(h-cl[i-1]),Math.abs(lo[i]-cl[i-1])));
+  return sma(tr,p);
+}
+function calcRSI(cl,p=14) {
+  const d=cl.map((_,i)=>i===0?0:cl[i]-cl[i-1]);
+  let gain=0,loss=0;
+  for(let i=1;i<=p;i++){gain+=Math.max(d[i],0);loss+=Math.max(-d[i],0);}
+  gain/=p;loss/=p;
+  const rsi=[...Array(p+1).fill(NaN)];
+  if(loss===0){rsi.push(100);}else{rsi.push(100-100/(1+gain/loss));}
+  for(let i=p+2;i<cl.length;i++){
+    const dv=d[i];gain=((p-1)*gain+Math.max(dv,0))/p;loss=((p-1)*loss+Math.max(-dv,0))/p;
+    rsi.push(loss===0?100:100-100/(1+gain/loss));
+  }
+  return rsi;
+}
+function calcMACD(cl,fast=12,slow=26,sig=9) {
+  const ef=ema(cl,fast),es=ema(cl,slow);
+  const ml=es.map((_,i)=>ef[i]-es[i]);
+  const sl=ema(ml.slice(slow-1),sig);
+  const sigLine=[...Array(slow-1).fill(NaN),...sl];
+  const hist=ml.map((v,i)=>v-(sigLine[i]||0));
+  return{line:ml,signal:sigLine,hist};
+}
+function calcBB(cl,p=20,k=2) {
+  const m=sma(cl,p),sd=stddev(cl,p);
+  return{mid:m,upper:m.map((v,i)=>v+k*sd[i]),lower:m.map((v,i)=>v-k*sd[i])};
+}
+function calcVWAP(bars) {
+  let cumPV=0,cumV=0;
+  return bars.map(b=>{const tp=(b.h+b.l+b.c)/3;cumPV+=tp*b.v;cumV+=b.v;return cumV?cumPV/cumV:NaN;});
+}
+function calcADX(hi,lo,cl,p=14) {
+  const adx=[],dmp=[],dmm=[];
+  let smTR=0,smP=0,smM=0;
+  for(let i=1;i<hi.length;i++){
+    const tr=Math.max(hi[i]-lo[i],Math.abs(hi[i]-cl[i-1]),Math.abs(lo[i]-cl[i-1]));
+    const upm=hi[i]-hi[i-1],dnm=lo[i-1]-lo[i];
+    const pdm=upm>dnm&&upm>0?upm:0,ndm=dnm>upm&&dnm>0?dnm:0;
+    if(i<=p){smTR+=tr;smP+=pdm;smM+=ndm;}
+    else{smTR=smTR-smTR/p+tr;smP=smP-smP/p+pdm;smM=smM-smM/p+ndm;}
+    if(i<p){adx.push(NaN);dmp.push(NaN);dmm.push(NaN);continue;}
+    const dp=smTR?100*smP/smTR:0,dm=smTR?100*smM/smTR:0;
+    const dx=dp+dm?100*Math.abs(dp-dm)/(dp+dm):0;
+    dmp.push(dp);dmm.push(dm);
+    if(adx.length<p){adx.push(dx);}
+    else{adx.push((adx[adx.length-1]*(p-1)+dx)/p);}
+  }
+  return{adx:[NaN,...adx],dmp:[NaN,...dmp],dmm:[NaN,...dmm]};
+}
+function calcStoch(hi,lo,cl,p=14,sk=3,sd=3) {
+  const k=cl.map((_,i)=>{
+    if(i<p-1)return NaN;
+    const maxH=Math.max(...hi.slice(i-p+1,i+1));
+    const minL=Math.min(...lo.slice(i-p+1,i+1));
+    return maxH===minL?50:100*(cl[i]-minL)/(maxH-minL);
+  });
+  const sk_=ema(k.filter(v=>!isNaN(v)),sk);
+  const skvFull=[...Array(p-1+Math.max(0,(k.filter(v=>!isNaN(v)).length-sk_.length))).fill(NaN),...sk_];
+  return{k,sk:skvFull};
+}
+function calcChop(hi,lo,cl,p=14) {
+  return cl.map((_,i)=>{
+    if(i<p)return NaN;
+    const maxH=Math.max(...hi.slice(i-p,i+1));
+    const minL=Math.min(...lo.slice(i-p,i+1));
+    const range=maxH-minL;
+    if(!range)return 50;
+    const tr=cl.slice(i-p+1,i+1).map((_,j)=>Math.max(hi[i-p+1+j]-lo[i-p+1+j],
+      Math.abs(hi[i-p+1+j]-cl[i-p+j]),Math.abs(lo[i-p+1+j]-cl[i-p+j])));
+    return 100*Math.log10(tr.reduce((a,b)=>a+b)/range)/Math.log10(p);
+  });
+}
+function calcMFI(hi,lo,cl,vol,p=14) {
+  const tp=cl.map((_,i)=>(hi[i]+lo[i]+cl[i])/3);
+  const mf=tp.map((v,i)=>v*vol[i]);
+  return tp.map((_,i)=>{
+    if(i<p)return NaN;
+    let pos=0,neg=0;
+    for(let j=i-p+1;j<=i;j++){if(tp[j]>tp[j-1])pos+=mf[j];else neg+=mf[j];}
+    return neg?100-100/(1+pos/neg):100;
+  });
+}
+
+// ─── ANALYSIS ENGINE ──────────────────────────────────────────────
+function analyze(bars) {
+  if(bars.length<30) return;
+  const n=bars.length;
+  const cl=bars.map(b=>b.c), hi=bars.map(b=>b.h), lo=bars.map(b=>b.l), vol=bars.map(b=>b.v||1);
+  const opens=bars.map(b=>b.o);
+
+  // EMAs
+  const e9=ema(cl,9),e21=ema(cl,21),e50=ema(cl,50);
+  // BB
+  const bb=calcBB(cl,20,2);
+  // ATR
+  const atr=calcATR(hi,lo,cl,14);
+  // RSI
+  const rsi=calcRSI(cl,14);
+  // MACD
+  const macd=calcMACD(cl,12,26,9);
+  // ADX
+  const adx=calcADX(hi,lo,cl,14);
+  // Stoch
+  const stoch=calcStoch(hi,lo,cl,14,3,3);
+  // Chop
+  const chop=calcChop(hi,lo,cl,14);
+  // VWAP
+  const vwap=calcVWAP(bars);
+  // MFI
+  const mfi=calcMFI(hi,lo,cl,vol,14);
+  // RVOL
+  const volMA=sma(vol,20);
+  const rvol=vol.map((v,i)=>volMA[i]?v/volMA[i]:1);
+
+  // Assign to bars for rendering
+  bars.forEach((b,i)=>{
+    b.e9=e9[i];b.e21=e21[i];b.e50=e50[i];
+    b.bbu=bb.upper[i];b.bbl=bb.lower[i];b.bbm=bb.mid[i];
+    b.atr=atr[i];b.rsi=rsi[i];
+    b.macd=macd.line[i];b.macd_sig=macd.signal[i];b.macd_hist=macd.hist[i];
+    b.adx=adx.adx[i];b.dmp=adx.dmp[i];b.dmm=adx.dmm[i];
+    b.stoch_k=stoch.k[i];b.stoch_sk=stoch.sk[i];
+    b.chop=chop[i];b.vwap=vwap[i];b.rvol=rvol[i];b.mfi=mfi[i];
+  });
+
+  // Swing detection for OB
+  const swLB=5;
+  for(let i=swLB;i<n-swLB;i++){
+    let isHi=true,isLo=true;
+    for(let j=i-swLB;j<=i+swLB;j++){if(j===i)continue;if(hi[j]>=hi[i])isHi=false;if(lo[j]<=lo[i])isLo=false;}
+    bars[i].swing_hi=isHi;bars[i].swing_lo=isLo;
+  }
+
+  // Order block detection
+  for(let i=1;i<n-1;i++){
+    const b=bars[i],prev=bars[i-1],next=bars[i+1];
+    // Bull OB: bearish candle before bullish impulse
+    if(b.c<b.o && next.c>next.o && (next.c-next.o)>0.5*(b.atr||1)){b.ob_bull=true;}
+    // Bear OB: bullish candle before bearish impulse
+    if(b.c>b.o && next.c<next.o && (next.o-next.c)>0.5*(b.atr||1)){b.ob_bear=true;}
+  }
+
+  // Session kill zones
+  bars.forEach(b=>{
+    if(!b.t) return;
+    const d=new Date(b.t), h=d.getUTCHours()+d.getUTCMinutes()/60;
+    b.kz_asia=h>=0&&h<7;
+    b.kz_ldn=h>=7&&h<9.5;
+    b.kz_ny=h>=13&&h<15.5;
+    b.kz_nyc=h>=15.5&&h<18;
+  });
+
+  // Multi-module signal detection
+  detectSignals(bars, atr, rsi, macd, adx, stoch, chop, rvol, bb, vwap);
+  updateAnalysisPanel(bars);
+}
+
+function detectSignals(bars, atr, rsi, macd, adx, stoch, chop, rvol, bb, vwap) {
+  const n=bars.length, minScore=10, minNet=4;
+  let lastSigBar=-8; // cooldown
+
+  for(let i=30;i<n;i++){
+    const b=bars[i], prev=bars[i-1];
+    const curATR=atr[i]||1;
+    const curRSI=rsi[i], curMACD=macd.line[i], curMACDSig=macd.signal[i];
+    const curADX=adx.adx[i], curDMP=adx.dmp[i], curDMM=adx.dmm[i];
+    const curChop=chop[i], curRVOL=rvol[i];
+    const curBBU=bb.upper[i], curBBL=bb.lower[i];
+    const curSTK=stoch.sk[i];
+
+    if(isNaN(curATR)||isNaN(curRSI)||isNaN(curChop)) continue;
+    if(i-lastSigBar<6) continue;
+
+    // Regime filter
+    const isChoppy=curChop>61.8;
+    const isLowVol=curRVOL<0.5;
+    if(isChoppy||isLowVol) continue;
+
+    // ── EMA structure ──
+    const emaBull=b.e9>b.e21&&b.e21>b.e50;
+    const emaBear=b.e9<b.e21&&b.e21<b.e50;
+
+    // ── ADX strength ──
+    const strongTrend=curADX>25;
+    const bullTrend=strongTrend&&curDMP>curDMM;
+    const bearTrend=strongTrend&&curDMM>curDMP;
+
+    // ── MACD ──
+    const macdBull=curMACD>curMACDSig;
+    const macdBear=curMACD<curMACDSig;
+    const macdCrossBull=curMACD>curMACDSig&&macd.line[i-1]<macd.signal[i-1];
+    const macdCrossBear=curMACD<curMACDSig&&macd.line[i-1]>macd.signal[i-1];
+
+    // ── VWAP ──
+    const aboveVWAP=b.c>b.vwap;
+    const belowVWAP=b.c<b.vwap;
+
+    // ── BB ──
+    const nearBBL=Math.abs(b.c-curBBL)<curATR*0.5;
+    const nearBBU=Math.abs(b.c-curBBU)<curATR*0.5;
+
+    // ── Session ──
+    const inKZ=b.kz_ldn||b.kz_ny||b.kz_nyc;
+
+    // ── Stoch ──
+    const stochOB=curSTK>80;
+    const stochOS=curSTK<20;
+
+    // ════════════ BULL MODULES ════════════
+    let bullMods=[], bearMods=[];
+    let bullStructScore=0, bearStructScore=0;
+    let bullConfScore=0, bearConfScore=0;
+
+    // Struct gate: EMA alignment
+    if(emaBull){bullStructScore+=3;} if(emaBear){bearStructScore+=3;}
+    if(aboveVWAP){bullStructScore+=1;} if(belowVWAP){bearStructScore+=1;}
+    if(b.ob_bull&&!bars[i-1].ob_bull){bullStructScore+=2;}
+    if(b.ob_bear&&!bars[i-1].ob_bear){bearStructScore+=2;}
+    if(b.swing_lo&&b.c>prev.c){bullStructScore+=1;}
+    if(b.swing_hi&&b.c<prev.c){bearStructScore+=1;}
+
+    // Module 1: Liquidity Sweep & Reclaim
+    if(S.inds.signals){
+      const lookback=i>15?15:i;
+      let swHi=-Infinity,swLo=Infinity;
+      for(let j=i-lookback;j<i;j++){
+        if(bars[j].swing_hi&&bars[j].h>swHi)swHi=bars[j].h;
+        if(bars[j].swing_lo&&bars[j].l<swLo)swLo=bars[j].l;
+      }
+      if(swLo<Infinity&&b.l<swLo&&b.c>swLo&&emaBull&&curRSI<50){
+        bullMods.push('①LIQ');bullConfScore+=4;
+      }
+      if(swHi>-Infinity&&b.h>swHi&&b.c<swHi&&emaBear&&curRSI>50){
+        bearMods.push('①LIQ');bearConfScore+=4;
+      }
+    }
+
+    // Module 2: Fibonacci Golden Zone (61.8-78.6% pullback)
+    if(i>30){
+      const leg=i>60?60:30;
+      let legHi=-Infinity,legLo=Infinity,legHiIdx=i-leg,legLoIdx=i-leg;
+      for(let j=i-leg;j<i;j++){
+        if(bars[j].h>legHi){legHi=bars[j].h;legHiIdx=j;}
+        if(bars[j].l<legLo){legLo=bars[j].l;legLoIdx=j;}
+      }
+      const fib618=legHi-(legHi-legLo)*0.618;
+      const fib786=legHi-(legHi-legLo)*0.786;
+      const fib618b=legLo+(legHi-legLo)*0.618;
+      const fib786b=legLo+(legHi-legLo)*0.786;
+      if(legHiIdx<legLoIdx&&b.c>=fib786&&b.c<=fib618&&bullTrend){
+        bullMods.push('②FIB');bullConfScore+=3;
+      }
+      if(legLoIdx<legHiIdx&&b.c<=fib786b&&b.c>=fib618b&&bearTrend){
+        bearMods.push('②FIB');bearConfScore+=3;
+      }
+    }
+
+    // Module 3: Momentum Ignition (displacement after compression)
+    {
+      const prev5=bars.slice(Math.max(0,i-5),i);
+      const avgRange=prev5.reduce((s,b)=>s+(b.h-b.l),0)/prev5.length;
+      const curRange=b.h-b.l;
+      const bodyRatio=Math.abs(b.c-b.o)/(b.h-b.l||1);
+      if(curRange>avgRange*1.8&&bodyRatio>0.65&&b.c>b.o&&curRVOL>1.5&&emaBull){
+        bullMods.push('③IGN');bullConfScore+=3;
+      }
+      if(curRange>avgRange*1.8&&bodyRatio>0.65&&b.c<b.o&&curRVOL>1.5&&emaBear){
+        bearMods.push('③IGN');bearConfScore+=3;
+      }
+    }
+
+    // Module 4: Trend Continuation (EMA pullback in trend)
+    {
+      const touchEMA21=Math.abs(b.l-b.e21)<curATR*0.4||Math.abs(b.c-b.e21)<curATR*0.3;
+      const touchEMA9=Math.abs(b.l-b.e9)<curATR*0.3;
+      if(emaBull&&(touchEMA21||touchEMA9)&&b.c>prev.c&&macdBull&&!stochOB){
+        bullMods.push('④TREND');bullConfScore+=3;
+      }
+      const touchEMA21b=Math.abs(b.h-b.e21)<curATR*0.4||Math.abs(b.c-b.e21)<curATR*0.3;
+      if(emaBear&&(touchEMA21b)&&b.c<prev.c&&macdBear&&!stochOS){
+        bearMods.push('④TREND');bearConfScore+=3;
+      }
+    }
+
+    // Module 5: Volatility Expansion (news/tariff spike)
+    {
+      const avgVol20=rvol[i]<3;
+      if(curRVOL>2.5&&Math.abs(b.c-b.o)>curATR*0.6){
+        if(b.c>b.o&&emaBull){bullMods.push('⑤VOL');bullConfScore+=2;}
+        if(b.c<b.o&&emaBear){bearMods.push('⑤VOL');bearConfScore+=2;}
+      }
+    }
+
+    // Confirmation score extras
+    if(curRSI<35&&macdBull){bullConfScore+=2;}
+    if(curRSI>65&&macdBear){bearConfScore+=2;}
+    if(stochOS&&macdCrossBull){bullConfScore+=2;}
+    if(stochOB&&macdCrossBear){bearConfScore+=2;}
+    if(nearBBL&&emaBull){bullConfScore+=1;}
+    if(nearBBU&&emaBear){bearConfScore+=1;}
+    if(curRVOL>1.3){bullConfScore+=1;bearConfScore+=1;}
+    if(inKZ){bullConfScore+=1;bearConfScore+=1;}
+
+    const totalBull=bullStructScore+bullConfScore;
+    const totalBear=bearStructScore+bearConfScore;
+    const netScore=totalBull-totalBear;
+
+    // Gate checks
+    const gate1Bull=bullStructScore>=3&&emaBull;
+    const gate1Bear=bearStructScore>=3&&emaBear;
+    const gate2Bull=totalBull>=minScore;
+    const gate2Bear=totalBear>=minScore;
+
+    let quality='C', sigDir='';
+
+    if(gate1Bull&&gate2Bull&&bullMods.length>0&&netScore>=minNet){
+      sigDir='LONG';
+      if(totalBull>=20&&bullMods.length>=2)quality='A+ SNIPER';
+      else if(totalBull>=16)quality='A STRONG';
+      else if(totalBull>=13)quality='B GOOD';
+      else quality='C OK';
+    } else if(gate1Bear&&gate2Bear&&bearMods.length>0&&netScore<=-minNet){
+      sigDir='SHORT';
+      if(totalBear>=20&&bearMods.length>=2)quality='A+ SNIPER';
+      else if(totalBear>=16)quality='A STRONG';
+      else if(totalBear>=13)quality='B GOOD';
+      else quality='C OK';
+    }
+
+    if(sigDir){
+      const sl=sigDir==='LONG'?b.c-curATR*1.5:b.c+curATR*1.5;
+      const tp1=sigDir==='LONG'?b.c+curATR*2.0:b.c-curATR*2.0;
+      const tp2=sigDir==='LONG'?b.c+curATR*3.0:b.c-curATR*3.0;
+      const rr1=Math.abs(tp1-b.c)/Math.abs(sl-b.c);
+      const rr2=Math.abs(tp2-b.c)/Math.abs(sl-b.c);
+
+      const tags=[];
+      if(b.ob_bull||b.ob_bear)tags.push('OB');
+      if(emaBull)tags.push('EMA▲');if(emaBear)tags.push('EMA▼');
+      if(strongTrend)tags.push('ADX'+curADX.toFixed(0));
+      if(aboveVWAP)tags.push('VWAP▲');if(belowVWAP)tags.push('VWAP▼');
+      if(b.kz_ny)tags.push('NY');if(b.kz_ldn)tags.push('LDN');
+      if(curRVOL>1.5)tags.push('VOL🔥');
+
+      const sig={
+        idx:i, t:b.t, dir:sigDir, quality, price:b.c,
+        sl, tp1, tp2, rr1, rr2,
+        totalBull, totalBear, bullStructScore, bearStructScore,
+        bullConfScore, bearConfScore, netScore,
+        modules:sigDir==='LONG'?bullMods:bearMods, tags,
+        atr:curATR, rsi:curRSI, adx:curADX
+      };
+      bars[i].signal=sig;
+      S.signals.unshift(sig);
+      if(S.signals.length>20)S.signals=S.signals.slice(0,20);
+      S.lastSig=sig;
+      lastSigBar=i;
+    }
+
+    // Update current bar analysis
+    if(i===n-1){
+      const A=S.analysis;
+      A.rsi=curRSI;A.adx=curADX;A.stoch=curSTK;A.chop=curChop;
+      A.rvol=curRVOL;A.mfi=bars[i].mfi;
+      A.macd_bull=macdBull;A.macd_cross_bull=macdCrossBull;A.macd_cross_bear=macdCrossBear;
+      A.ema_bull=emaBull;A.ema_bear=emaBear;
+      A.ob_bull=b.ob_bull;A.ob_bear=b.ob_bear;
+      A.bull_score=totalBull;A.bear_score=totalBear;
+      A.struct_bull=bullStructScore;A.struct_bear=bearStructScore;
+      A.net_score=netScore;
+      A.mod_bull=bullMods.join('+');A.mod_bear=bearMods.join('+');
+      A.gate1_bull=gate1Bull;A.gate1_bear=gate1Bear;
+      A.gate2_bull=gate2Bull;A.gate2_bear=gate2Bear;
+      A.above_vwap=aboveVWAP;A.stoch_os=stochOS;A.stoch_ob=stochOB;
+      A.near_bbl=nearBBL;A.near_bbu=nearBBU;
+      A.in_kz=inKZ;A.vol_spike=curRVOL>1.8;A.vol_dry=curRVOL<0.5;
+      A.strong_trend=strongTrend;A.bull_trend=bullTrend;A.bear_trend=bearTrend;
+      A.is_choppy=isChoppy;
+      A.vol_state=A.vol_spike?'HIGH 🔥':A.vol_dry?'LOW 💤':'NORMAL';
+      A.daily_bias=emaBull?1:emaBear?-1:0;
+      A.regime=!isChoppy&&strongTrend?'TRENDING':isChoppy?'CHOPPY':'RANGING';
+      S.atr=curATR;S.regime=A.regime;
+    }
+  }
+}
+
+// ─── SESSION DETECTION ────────────────────────────────────────────
+function getSession() {
+  const now=new Date();
+  const h=now.getUTCHours()+now.getUTCMinutes()/60;
+  if(h>=0&&h<7)return'ASIA';
+  if(h>=7&&h<9.5)return'LONDON OPEN';
+  if(h>=9.5&&h<13)return'LONDON';
+  if(h>=13&&h<15.5)return'NY OVERLAP 🔥';
+  if(h>=15.5&&h<18)return'NEW YORK';
+  if(h>=18&&h<21)return'NY CLOSE';
+  return'ASIA PRE';
+}
+
+// ─── CANVAS CHART RENDERING ───────────────────────────────────────
+const PT=24,PL=8,PR=66,VF=0.22;
+let animFrame=null;
+
+function resizeCanvases(){
+  const dpr=window.devicePixelRatio||1;
+  const cw=cChart.parentElement.clientWidth,ch=cChart.parentElement.clientHeight;
+  cChart.width=cw*dpr;cChart.height=ch*dpr;cChart.style.width=cw+'px';cChart.style.height=ch+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const vw=cVol.parentElement.clientWidth,vh=cVol.parentElement.clientHeight;
+  cVol.width=vw*dpr;cVol.height=vh*dpr;cVol.style.width=vw+'px';cVol.style.height=vh+'px';
+  ctxV.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function priceMap(vis,H){
+  let hi=-Infinity,lo=Infinity;
+  for(const b of vis){if(b.h>hi)hi=b.h;if(b.l<lo)lo=b.l;}
+  for(const v of[S.trade.sl,S.trade.tp1,S.trade.tp2,S.trade.entry,S.bid,S.ask]){
+    if(v){if(v>hi)hi=v;if(v<lo)lo=v;}
+  }
+  const lv=Object.values(S.levels||{});
+  for(const v of lv){if(v&&!isNaN(v)){if(v>hi)hi=v;if(v<lo)lo=v;}}
+  const atr=S.atr||10;
+  const pad=Math.max(atr*1.2,(hi-lo)*0.04,2);
+  hi+=pad;lo-=pad;
+  const sp=hi-lo||1;
+  return{hi,lo,sp,toY:p=>PT+(1-(p-lo)/sp)*(H-PT-4)};
+}
+
+function drawChart(){
+  if(!S.candles.length)return;
+  const W=cChart.clientWidth,H=cChart.clientHeight;
+  const all=[...S.candles,...(S.forming?[S.forming]:[])]
+    .sort((a,b)=>(a.t||0)-(b.t||0));
+  const total=all.length;
+  const n=Math.min(S.viewBars,total);
+  const end=Math.max(n,total-S.viewOff);
+  const start=Math.max(0,end-n);
+  const vis=all.slice(start,end);
+  if(!vis.length)return;
+  const p=priceMap(vis,H);
+  const cW=W-PL-PR,bW=cW/n,bw=Math.max(1.5,bW*0.64);
+  const xOf=i=>PL+(i+0.5)*bW;
+
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+
+  // Session backgrounds
+  if(S.inds.levels){
+    for(let i=0;i<vis.length;i++){
+      const b=vis[i];
+      let zc=null;
+      if(b.kz_ny)zc='rgba(76,175,80,.04)';
+      else if(b.kz_ldn)zc='rgba(33,150,243,.04)';
+      else if(b.kz_asia)zc='rgba(156,39,176,.03)';
+      if(zc){ctx.fillStyle=zc;ctx.fillRect(xOf(i)-bW/2,PT,bW,H-PT-4);}
+    }
+  }
+
+  // Right sidebar
+  ctx.fillStyle=C.bg2;ctx.fillRect(W-PR,0,PR,H);
+  ctx.strokeStyle=C.ax;ctx.lineWidth=0.5;
+  ctx.beginPath();ctx.moveTo(W-PR,0);ctx.lineTo(W-PR,H);ctx.stroke();
+
+  // Grid
+  const sp=p.hi-p.lo,raw=sp/Math.max(1,(H-PT)/(S.atr>5?S.atr*1.5:50));
+  const mag=Math.pow(10,Math.floor(Math.log10(raw+1e-9)));
+  const step=Math.round(raw/mag)*mag||1;let t0=Math.ceil(p.lo/step)*step;
+  ctx.font='9px "JetBrains Mono"';ctx.textAlign='right';
+  while(t0<=p.hi){
+    const y=p.toY(t0);
+    ctx.strokeStyle=C.grid;ctx.lineWidth=0.4;ctx.beginPath();ctx.moveTo(PL,y);ctx.lineTo(W-PR,y);ctx.stroke();
+    ctx.fillStyle=C.gTxt;ctx.fillText(t0.toFixed(1),W-PR-3,y+3);
+    t0+=step;
+  }
+
+  // BB
+  if(S.inds.bb){
+    let buP=[],blP=[],started=false;
+    for(let i=0;i<vis.length;i++){
+      const b=vis[i];if(!b.bbu||isNaN(b.bbu)){started=false;continue;}
+      const x=xOf(i),yu=p.toY(b.bbu),yl=p.toY(b.bbl);
+      if(!started){buP=[[x,yu]];blP=[[x,yl]];started=true;}
+      else{buP.push([x,yu]);blP.push([x,yl]);}
+    }
+    if(buP.length>1){
+      ctx.save();ctx.globalAlpha=0.07;ctx.fillStyle='#9E9E9E';
+      ctx.beginPath();ctx.moveTo(buP[0][0],buP[0][1]);
+      for(const[x,y]of buP)ctx.lineTo(x,y);
+      for(let i=blP.length-1;i>=0;i--)ctx.lineTo(blP[i][0],blP[i][1]);
+      ctx.closePath();ctx.fill();
+      ctx.globalAlpha=0.35;ctx.setLineDash([3,3]);
+      ctx.strokeStyle='#EF5350';ctx.lineWidth=0.7;
+      ctx.beginPath();ctx.moveTo(buP[0][0],buP[0][1]);for(const[x,y]of buP)ctx.lineTo(x,y);ctx.stroke();
+      ctx.strokeStyle='#4CAF50';
+      ctx.beginPath();ctx.moveTo(blP[0][0],blP[0][1]);for(const[x,y]of blP)ctx.lineTo(x,y);ctx.stroke();
+      ctx.setLineDash([]);ctx.restore();
+    }
+  }
+
+  // Order Blocks
+  if(S.inds.ob){
+    for(let i=0;i<vis.length;i++){
+      const b=vis[i];if(!b.ob_bull&&!b.ob_bear)continue;
+      const isBull=b.ob_bull;
+      ctx.save();
+      ctx.fillStyle=isBull?'rgba(0,200,112,.1)':'rgba(255,69,96,.1)';
+      ctx.strokeStyle=isBull?'rgba(0,200,112,.35)':'rgba(255,69,96,.35)';
+      const x1=xOf(i)-bW/2,x2=xOf(i)+bW*3;
+      const y1=p.toY(Math.max(b.o,b.c)),y2=p.toY(Math.min(b.o,b.c));
+      ctx.fillRect(x1,y1,Math.min(x2,W-PR)-x1,y2-y1);
+      ctx.lineWidth=0.6;ctx.strokeRect(x1,y1,Math.min(x2,W-PR)-x1,y2-y1);
+      ctx.restore();
+    }
+  }
+
+  // Key Levels
+  if(S.inds.levels){
+    const lvls=[
+      ['weekly_open',C.wo,'WO',[4,4]],
+      ['prev_day_low',C.pdl,'PDL',[5,3]],
+      ['prev_day_high',C.pdh,'PDH',[5,3]],
+      ['daily_open',C.ldo,'DO',[7,3]]
+    ];
+    for(const[k,col,lbl,dash]of lvls){
+      const v=S.levels[k];if(!v||v<p.lo||v>p.hi)continue;
+      const y=p.toY(v);
+      ctx.save();ctx.strokeStyle=col;ctx.lineWidth=0.8;ctx.globalAlpha=0.6;ctx.setLineDash(dash);
+      ctx.beginPath();ctx.moveTo(PL,y);ctx.lineTo(W-PR,y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      ctx.fillStyle=col;ctx.font='8px "JetBrains Mono"';ctx.textAlign='left';ctx.fillText(lbl,W-PR+2,y+3.5);
+      ctx.restore();
+    }
+  }
+
+  // Trade levels (last signal)
+  if(S.lastSig&&S.inds.signals){
+    const sig=S.lastSig;
+    const lvls=[
+      [sig.sl,C.sl,'SL'],[sig.tp1,C.tp,'TP1'],[sig.tp2,C.tp,'TP2'],[sig.price,C.entry,'ENTRY']
+    ];
+    for(const[v,col,lbl]of lvls){
+      if(!v||v<p.lo||v>p.hi)continue;
+      const y=p.toY(v);
+      ctx.save();ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash([5,3]);
+      ctx.beginPath();ctx.moveTo(PL,y);ctx.lineTo(W-PR,y);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle=col;ctx.font='bold 8px "JetBrains Mono"';ctx.textAlign='left';
+      const priceStr=v.toFixed(2);ctx.fillText(`${lbl} ${priceStr}`,W-PR+2,y+3.5);
+      ctx.restore();
+    }
+  }
+
+  // EMAs + VWAP
+  const lines=[
+    ['e50',C.e50,1.2,'ema50'],['e21',C.e21,1.1,'ema21'],
+    ['e9',C.e9,0.9,'ema9'],['vwap',C.vwap,0.9,'vwap']
+  ];
+  for(const[k,col,lw,ind]of lines){
+    if(!S.inds[ind]) continue;
+    ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.globalAlpha=0.85;ctx.lineJoin='round';
+    ctx.beginPath();let st=false;
+    for(let i=0;i<vis.length;i++){
+      const v=vis[i][k];if(!v||isNaN(v)){st=false;continue;}
+      const x=xOf(i),y=p.toY(v);
+      if(!st){ctx.moveTo(x,y);st=true;}else ctx.lineTo(x,y);
+    }
+    ctx.stroke();ctx.restore();
+  }
+
+  // Candles
+  for(let i=0;i<vis.length;i++){
+    const b=vis[i],x=xOf(i);
+    const bull=b.c>=b.o;
+    const yH=p.toY(b.h),yL=p.toY(b.l),yO=p.toY(b.o),yC=p.toY(b.c);
+    const yT=Math.min(yO,yC),yB=Math.max(yO,yC),bh=Math.max(1.2,yB-yT);
+    const fr=(b.h-b.l)||0.001,bs=Math.abs(b.c-b.o),doji=bs<fr*0.04;
+    const strong=(bs/(S.atr||fr))>0.4;
+    ctx.save();
+    ctx.strokeStyle=bull?C.bull:C.bear;ctx.lineWidth=Math.max(0.7,bW*0.08);
+    ctx.beginPath();ctx.moveTo(x,yH);ctx.lineTo(x,yL);ctx.stroke();
+    if(doji){
+      ctx.strokeStyle='#888';ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.moveTo(x-bw/2,yC);ctx.lineTo(x+bw/2,yC);ctx.stroke();
+    } else {
+      const g=ctx.createLinearGradient(x,yT,x,yB);
+      if(bull){g.addColorStop(0,strong?C.bullS:C.bull);g.addColorStop(1,C.bullD);}
+      else{g.addColorStop(0,strong?C.bearS:C.bear);g.addColorStop(1,C.bearD);}
+      ctx.fillStyle=g;
+      if(strong&&bW>3){ctx.shadowColor=bull?'rgba(0,230,160,.3)':'rgba(255,50,80,.3)';ctx.shadowBlur=6;}
+      ctx.fillRect(x-bw/2,yT,bw,bh);ctx.shadowBlur=0;
+    }
+    ctx.restore();
+
+    // Swing diamonds
+    if(b.swing_hi&&bW>4){
+      ctx.fillStyle='#00B4D8';ctx.save();
+      ctx.translate(x,yH-8);ctx.rotate(Math.PI/4);
+      ctx.fillRect(-2.5,-2.5,5,5);ctx.restore();
+    }
+    if(b.swing_lo&&bW>4){
+      ctx.fillStyle='#00B4D8';ctx.save();
+      ctx.translate(x,yL+8);ctx.rotate(Math.PI/4);
+      ctx.fillRect(-2.5,-2.5,5,5);ctx.restore();
+    }
+  }
+
+  // Signal labels (main feature)
+  if(S.inds.signals){
+    for(let i=0;i<vis.length;i++){
+      const b=vis[i];if(!b.signal)continue;
+      const sig=b.signal,isLong=sig.dir==='LONG';
+      const x=xOf(i),y=isLong?p.toY(b.l)-6:p.toY(b.h)+6;
+      drawSignalLabel(ctx,sig,x,y,isLong,bW);
+    }
+  }
+
+  // Bid/Ask lines
+  if(S.bid&&S.ask){
+    if(S.bid>p.lo&&S.bid<p.hi){
+      const y=p.toY(S.bid);
+      ctx.strokeStyle='rgba(0,229,160,.5)';ctx.lineWidth=0.8;ctx.setLineDash([2,2]);
+      ctx.beginPath();ctx.moveTo(PL,y);ctx.lineTo(W-PR,y);ctx.stroke();ctx.setLineDash([]);
+    }
+    if(S.ask>p.lo&&S.ask<p.hi){
+      const y=p.toY(S.ask);
+      ctx.strokeStyle='rgba(255,69,96,.5)';ctx.lineWidth=0.8;ctx.setLineDash([2,2]);
+      ctx.beginPath();ctx.moveTo(PL,y);ctx.lineTo(W-PR,y);ctx.stroke();ctx.setLineDash([]);
+    }
+    const midPrice=(S.bid+S.ask)/2;
+    if(midPrice>p.lo&&midPrice<p.hi){
+      const y=p.toY(midPrice);
+      ctx.fillStyle='rgba(11,18,32,.9)';ctx.fillRect(W-PR,y-9,PR,18);
+      ctx.strokeStyle=C.gold;ctx.lineWidth=1;ctx.strokeRect(W-PR,y-9,PR,18);
+      ctx.fillStyle=C.gold;ctx.font='bold 10px "JetBrains Mono"';ctx.textAlign='center';
+      ctx.fillText(midPrice.toFixed(2),W-PR+PR/2,y+3.5);
+    }
+  }
+
+  // Crosshair
+  if(S.crosshair>=0&&S.crosshair<vis.length){
+    const b=vis[S.crosshair],x=xOf(S.crosshair),y=p.toY(b.c);
+    ctx.strokeStyle='rgba(255,209,102,.3)';ctx.lineWidth=0.7;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(PL,y);ctx.lineTo(W-PR,y);
+    ctx.moveTo(x,PT);ctx.lineTo(x,H);
+    ctx.stroke();ctx.setLineDash([]);
+  }
+
+  // Volume chart
+  drawVolume(vis);
+}
+
+function drawSignalLabel(ctx,sig,x,y,isLong,bW){
+  const label=`${isLong?'BUY ▲':'SELL ▼'} ${sig.quality}`;
+  const score=`S:${isLong?sig.bullStructScore:sig.bearStructScore} C:${isLong?sig.bullConfScore:sig.bearConfScore} Net:${sig.netScore>=0?'+':''}${sig.netScore}`;
+  const rr=`R:R 1:${sig.rr1.toFixed(1)} / 1:${sig.rr2.toFixed(1)}`;
+  const mods=sig.modules.join(' ');
+
+  ctx.save();
+  const W_lbl=Math.max(140,bW*3);
+  const H_lbl=isLong?-72:72;
+  const pad=6;
+  const lx=x-W_lbl/2,ly=isLong?y-72:y;
+
+  // Background
+  ctx.globalAlpha=0.95;
+  ctx.fillStyle=isLong?'rgba(0,30,15,.97)':'rgba(35,0,8,.97)';
+  ctx.strokeStyle=isLong?'rgba(0,229,160,.5)':'rgba(255,69,96,.5)';
+  ctx.lineWidth=1;
+  roundRect(ctx,lx,ly,W_lbl,68,4);ctx.fill();ctx.stroke();
+
+  ctx.globalAlpha=1;
+  ctx.font='bold 9px "JetBrains Mono"';
+  ctx.fillStyle=isLong?'#00E5A0':'#FF4560';
+  ctx.textAlign='left';
+  ctx.fillText(label,lx+pad,ly+14);
+
+  ctx.font='8px "JetBrains Mono"';
+  ctx.fillStyle='#7A92B0';
+  ctx.fillText(score,lx+pad,ly+26);
+
+  ctx.fillStyle='#9C6FFF';
+  ctx.fillText(rr,lx+pad,ly+38);
+
+  ctx.fillStyle='#00B4D8';
+  ctx.fillText(mods||'—',lx+pad,ly+50);
+
+  // Tags
+  if(sig.tags&&sig.tags.length>0){
+    ctx.fillStyle='rgba(255,255,255,.4)';
+    ctx.font='7px "JetBrains Mono"';
+    ctx.fillText(sig.tags.slice(0,4).join(' '),lx+pad,ly+62);
+  }
+
+  ctx.restore();
+
+  // Signal triangle
+  ctx.save();ctx.fillStyle=isLong?C.grn:C.red;
+  ctx.beginPath();
+  if(isLong){
+    ctx.moveTo(x,y+3);ctx.lineTo(x-5,y+11);ctx.lineTo(x+5,y+11);
+  } else {
+    ctx.moveTo(x,y-3);ctx.lineTo(x-5,y-11);ctx.lineTo(x+5,y-11);
+  }
+  ctx.fill();ctx.restore();
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+
+function drawVolume(vis){
+  const W=cVol.clientWidth,H=cVol.clientHeight;
+  ctxV.fillStyle=C.bg;ctxV.fillRect(0,0,W,H);
+  const n=vis.length,bW=W/n;
+  const mV=Math.max(...vis.map(b=>b.v||0))||1;
+  const aV=vis.reduce((s,b)=>s+(b.v||0),0)/vis.length;
+  const priceMA=sma(vis.map(b=>b.v||0),5);
+
+  for(let i=0;i<n;i++){
+    const b=vis[i],v=b.v||0;if(!v)continue;
+    const r=v/mV,bh=Math.max(1,r*(H-12));
+    const x=i*bW+bW/2,bw=Math.max(1.5,bW*0.65);
+    const spike=v>aV*2;
+    const g=ctxV.createLinearGradient(x,H-bh,x,H);
+    const col=spike?C.vspike:(b.c>=b.o?C.vbull:C.vbear);
+    g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');
+    ctxV.fillStyle=g;ctxV.fillRect(x-bw/2,H-bh,bw,bh);
+  }
+
+  // Volume MA overlay
+  ctxV.strokeStyle='rgba(255,209,102,.4)';ctxV.lineWidth=0.8;
+  ctxV.beginPath();let st=false;
+  for(let i=0;i<n;i++){
+    const v=priceMA[i];if(isNaN(v)){st=false;continue;}
+    const r=v/mV,y=H-r*(H-12);
+    const x=i*bW+bW/2;
+    if(!st){ctxV.moveTo(x,y);st=true;}else ctxV.lineTo(x,y);
+  }
+  ctxV.stroke();
+}
+
+// ─── DOM ORDER BOOK ───────────────────────────────────────────────
+function updateDOM() {
+  const mid=(S.bid+S.ask)/2||S.candles[S.candles.length-1]?.c||3000;
+  const atr=S.atr||10;
+  const asks=[],bids=[];
+
+  // Generate realistic DOM levels
+  for(let i=0;i<12;i++){
+    const offset=(i+1)*atr*0.08+Math.random()*atr*0.04;
+    const price=mid+offset;
+    const size=Math.floor(Math.random()*200+20)*(1+Math.floor(Math.random()*3));
+    const isWall=size>400;
+    asks.push({price,size,isWall});
+  }
+  for(let i=0;i<12;i++){
+    const offset=(i+1)*atr*0.08+Math.random()*atr*0.04;
+    const price=mid-offset;
+    const size=Math.floor(Math.random()*200+20)*(1+Math.floor(Math.random()*3));
+    const isWall=size>400;
+    bids.push({price,size,isWall});
+  }
+  asks.sort((a,b)=>a.price-b.price);
+  bids.sort((a,b)=>b.price-a.price);
+
+  const maxSize=Math.max(...asks.map(a=>a.size),...bids.map(b=>b.size));
+  const el=document.getElementById('dom-content');
+  let html='';
+
+  for(const a of asks.slice(0,8).reverse()){
+    const pct=a.size/maxSize*100;
+    html+=`<div class="dom-row dom-ask${a.isWall?' dom-wall':''}">
+      <div class="dom-bar" style="width:${pct}%"></div>
+      <span class="dom-price">${a.price.toFixed(2)}</span>
+      <span class="dom-qty">${a.size}</span>
+    </div>`;
+  }
+
+  const spread=((S.ask||mid+0.3)-(S.bid||mid-0.3)).toFixed(2);
+  html+=`<div class="dom-mid">
+    <span class="dom-mid-price">${mid.toFixed(2)}</span>
+    <span class="dom-spread">SPR:${spread}</span>
+  </div>`;
+
+  for(const b of bids.slice(0,8)){
+    const pct=b.size/maxSize*100;
+    html+=`<div class="dom-row dom-bid${b.isWall?' dom-wall':''}">
+      <div class="dom-bar" style="width:${pct}%"></div>
+      <span class="dom-price">${b.price.toFixed(2)}</span>
+      <span class="dom-qty">${b.size}</span>
+    </div>`;
+  }
+
+  el.innerHTML=html;
+}
+
+// ─── V6.1 PANEL UPDATE ────────────────────────────────────────────
+function updateV61Panel() {
+  const A=S.analysis;
+  const set=(id,val,cls)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.textContent=val;
+    el.className='v61-val '+(cls||'neut');
+  };
+
+  set('v-gate1',A.gate1_bull?'✅ BULL':A.gate1_bear?'✅ BEAR':'❌',
+    A.gate1_bull?'bull':A.gate1_bear?'bear':'block');
+  set('v-gate2',A.gate2_bull?'✅ BULL':A.gate2_bear?'✅ BEAR':'❌',
+    A.gate2_bull?'bull':A.gate2_bear?'bear':'block');
+  set('v-mod-bull',A.mod_bull||'None',A.mod_bull?'bull':'neut');
+  set('v-mod-bear',A.mod_bear||'None',A.mod_bear?'bear':'neut');
+  set('v-chop',A.is_choppy?'⛔ BLOCK':'✅',A.is_choppy?'block':'ok');
+  set('v-cooldown','✅','ok');
+  set('v-kz',A.in_kz?'✅ IN KZ':'⚪ OUT',A.in_kz?'ok':'neut');
+
+  const sess=getSession();
+  set('v-session',sess,sess.includes('🔥')?'warn':'neut');
+  const biasStr=A.daily_bias===1?'🟢 BULL':A.daily_bias===-1?'🔴 BEAR':'⚪ NONE';
+  set('v-bias',biasStr,A.daily_bias===1?'bull':A.daily_bias===-1?'bear':'neut');
+
+  const curP=S.candles[S.candles.length-1]?.c||0;
+  const nearestRound=Math.round(curP/100)*100;
+  const nearRound=Math.abs(curP-nearestRound)<(S.atr||10)*0.5;
+  set('v-round',nearRound?'$'+nearestRound:'—',nearRound?'gold':'neut');
+  set('v-regime',A.regime,A.regime==='TRENDING'?'bull':A.regime==='CHOPPY'?'bear':'warn');
+  set('v-volstate',A.vol_state,A.vol_spike?'warn':A.vol_dry?'neut':'ok');
+
+  set('v-emastack',A.ema_bull?'🟢 BULL':A.ema_bear?'🔴 BEAR':'⚪ MIX',A.ema_bull?'bull':A.ema_bear?'bear':'neut');
+  set('v-adx',(A.adx||0).toFixed(1)+(A.strong_trend?'💪':''),A.strong_trend?'gold':'neut');
+  set('v-ob',A.ob_bull?'🟢 BULL OB':A.ob_bear?'🔴 BEAR OB':'—',A.ob_bull?'bull':A.ob_bear?'bear':'neut');
+  set('v-chop2',(A.chop||0).toFixed(1),A.chop>61?'bear':A.chop<38?'bull':'warn');
+
+  const rsiVal=A.rsi||0;
+  set('v-rsi',rsiVal.toFixed(1)+(rsiVal<30?'🔥':rsiVal>70?'❄️':''),rsiVal<35?'bull':rsiVal>65?'bear':'gold');
+  const macdStr=A.macd_cross_bull?'🟢 CROSS↑':A.macd_cross_bear?'🔴 CROSS↓':A.macd_bull?'🟢':'🔴';
+  set('v-macd',macdStr,A.macd_bull?'bull':'bear');
+  const stVal=A.stoch||0;
+  set('v-stoch',stVal.toFixed(1)+(stVal<20?'🔥':stVal>80?'❄️':''),stVal<25?'bull':stVal>75?'bear':'gold');
+  set('v-rvol',(A.rvol||0).toFixed(2)+'x'+(A.vol_spike?'🔥':A.vol_dry?'💤':''),A.vol_spike?'warn':A.vol_dry?'neut':'ok');
+  set('v-mfi',(A.mfi||0).toFixed(1),A.mfi<30?'bull':A.mfi>70?'bear':'gold');
+
+  const bs=A.bull_score||0,brs=A.bear_score||0,ns=A.net_score||0;
+  set('v-bull-score',`S:${A.struct_bull||0} C:${A.conf_bull||A.bullConfScore||0} T:${bs}`,bs>=10?'bull':'neut');
+  set('v-bear-score',`S:${A.struct_bear||0} C:${A.conf_bear||A.bearConfScore||0} T:${brs}`,brs>=10?'bear':'neut');
+  set('v-net-score',(ns>=0?'+':'')+ns,ns>3?'bull':ns<-3?'bear':'neut');
+
+  // Signal label
+  const sig=S.lastSig;
+  if(sig){
+    set('v-sig-label',(sig.dir==='LONG'?'🚀 BUY':'🔻 SELL')+' '+sig.quality,
+      sig.dir==='LONG'?'bull':'bear');
+    set('v-entry',sig.price.toFixed(2),'gold');
+    set('v-sl',sig.sl.toFixed(2),'bear');
+    set('v-tp1',sig.tp1.toFixed(2),'bull');
+    set('v-tp2',sig.tp2.toFixed(2),'bull');
+    set('v-rr',`1:${sig.rr1.toFixed(1)} / 1:${sig.rr2.toFixed(1)}`,'neut');
+  } else {
+    set('v-sig-label','WAIT','neut');
+  }
+
+  // MTF (simulated from EMA on different timeframes)
+  set('v-1h',A.ema_bull?'🟢 BULL':A.ema_bear?'🔴 BEAR':'⚪','neut');
+  set('v-4h',A.strong_trend&&A.bull_trend?'🟢 BULL':A.strong_trend&&A.bear_trend?'🔴 BEAR':'⚪',
+    A.bull_trend?'bull':A.bear_trend?'bear':'neut');
+  set('v-d',A.daily_bias===1?'🟢 BULL':A.daily_bias===-1?'🔴 BEAR':'⚪',
+    A.daily_bias===1?'bull':A.daily_bias===-1?'bear':'neut');
+  const aligned=(A.ema_bull&&A.bull_trend&&A.daily_bias===1)||(A.ema_bear&&A.bear_trend&&A.daily_bias===-1);
+  set('v-mtf-align',aligned?'✅ ALIGNED':'⚪ MIX',aligned?'ok':'neut');
+}
+
+// ─── SIGNALS LIST ─────────────────────────────────────────────────
+function updateSignalsList() {
+  const el=document.getElementById('sig-list');
+  if(!S.signals.length){el.innerHTML='<div style="padding:8px;color:#607890;font-size:8px;">Sin señales. Esperando análisis...</div>';return;}
+  let html='';
+  for(const sig of S.signals.slice(0,10)){
+    const isLong=sig.dir==='LONG';
+    const qClass=sig.quality.includes('A+')?' sig-q-sp':sig.quality.includes('A STRONG')?' sig-q-st':sig.quality.includes('B')?' sig-q-b':' sig-q-c';
+    const dt=sig.t?new Date(sig.t).toUTCString().slice(5,22):'—';
+    html+=`<div class="sig-item" onclick="selectSignal(${JSON.stringify(sig).replace(/"/g,"'")})">
+      <span class="sig-dir ${isLong?'long':'short'}">${isLong?'🚀 BUY':'🔻 SELL'}</span>
+      <span class="sig-quality${qClass}">${sig.quality}</span>
+      <div class="sig-meta">${dt} · ADX:${(sig.adx||0).toFixed(0)} · RSI:${(sig.rsi||0).toFixed(0)} · ATR:${(sig.atr||0).toFixed(1)}</div>
+      <div class="sig-levels">
+        <span class="sig-entry">E:${sig.price.toFixed(2)}</span>
+        <span class="sig-sl"> SL:${sig.sl.toFixed(2)}</span>
+        <span class="sig-tp"> TP1:${sig.tp1.toFixed(2)}</span>
+        <span class="sig-rr"> R:R 1:${sig.rr1.toFixed(1)}</span>
+      </div>
+      <div class="sig-modules">
+        ${(sig.modules||[]).map(m=>`<span class="sig-tag active">${m}</span>`).join('')}
+        ${(sig.tags||[]).slice(0,4).map(t=>`<span class="sig-tag">${t}</span>`).join('')}
+      </div>
+    </div>`;
+  }
+  el.innerHTML=html;
+}
+
+// ─── HEADER UPDATE ────────────────────────────────────────────────
+function updateHeader() {
+  const bars=S.candles;if(!bars.length)return;
+  const last=bars[bars.length-1];
+  const prev=bars[bars.length-2]||last;
+  const chg=last.c-prev.c,pct=(chg/prev.c*100);
+  document.getElementById('cur-price').textContent=last.c.toFixed(2);
+  const chgEl=document.getElementById('cur-chg');
+  chgEl.textContent=`${chg>=0?'+':''}${chg.toFixed(2)} (${pct>=0?'+':''}${pct.toFixed(2)}%)`;
+  chgEl.className=chg>=0?'up-bg':'dn-bg';
+  document.getElementById('o-val').textContent=last.o.toFixed(2);
+  document.getElementById('h-val').textContent=last.h.toFixed(2);
+  document.getElementById('l-val').textContent=last.l.toFixed(2);
+  document.getElementById('c-val').textContent=last.c.toFixed(2);
+  document.getElementById('atr-val').textContent=(S.atr||0).toFixed(2);
+  document.getElementById('session-badge').textContent=getSession();
+  const now=new Date();
+  document.getElementById('time-utc').textContent=now.toUTCString().slice(17,25)+' UTC';
+  document.getElementById('conn-badge').className='conn-badge '+(S.connected?'conn-live':'conn-demo');
+  document.getElementById('conn-badge').textContent=S.connected?'LIVE':'DEMO';
+  document.getElementById('v-session').textContent=getSession();
+}
+
+// ─── WEBSOCKET ────────────────────────────────────────────────────
+let ws=null,wsRetry=0;
+function connectWS() {
+  try{
+    ws=new WebSocket(WS_URL);
+    ws.onopen=()=>{S.connected=true;wsRetry=0;console.log('WS connected');};
+    ws.onmessage=e=>{
+      try{
+        const d=JSON.parse(e.data);
+        if(d.candles&&d.candles.length){
+          // Map Python backend field names to our internal names
+          S.candles=d.candles.map(c=>({
+            t: c.t?c.t*1000:0,  // Python sends epoch seconds, JS needs ms
+            o:c.o, h:c.h, l:c.l, c:c.c, v:c.v,
+            // Map EMA names
+            e9:c.ema9||c.e9, e21:c.ema21||c.e21, e50:c.ema50||c.e50,
+            vwap:c.vwap, bbu:c.bbu, bbl:c.bbl, bbm:c.bbm,
+            // Structure
+            ob_bull:c.ob_bull, ob_bear:c.ob_bear,
+            swing_hi:c.sh, swing_lo:c.sl2,
+            bos_bull:c.bos_bull, bos_bear:c.bos_bear,
+            // Sessions
+            kz_ny:c.kz_ny, kz_ldn:c.kz_ldn, kz_asia:c.kz_asia,
+            // Signals from backend
+            long_signal:c.long_sig, short_signal:c.short_sig,
+            sig_quality:c.sig_qual, sig_module:c.sig_mod,
+            sig_sl:c.sig_sl, sig_tp1:c.sig_tp1, sig_tp2:c.sig_tp2,
+            net_score:c.net,
+            // Keep raw for re-analysis
+            ...c
+          }));
+          S.wsData=true;
+          // Build signal objects from backend signals
+          S.signals=[];
+          for(let i=0;i<S.candles.length;i++){
+            const b=S.candles[i];
+            if(b.long_signal||b.short_signal){
+              const isLong=!!b.long_signal;
+              const atr=S.atr||10;
+              const sig={
+                idx:i,t:b.t,dir:isLong?'LONG':'SHORT',
+                quality:b.sig_quality||'B GOOD',
+                price:b.c, sl:b.sig_sl||b.c-(isLong?atr*1.5:-atr*1.5),
+                tp1:b.sig_tp1||b.c+(isLong?atr*2:-atr*2),
+                tp2:b.sig_tp2||b.c+(isLong?atr*3:-atr*3),
+                modules:(b.sig_module||'').split('+').filter(Boolean),
+                tags:[], totalBull:0, totalBear:0,
+                bullStructScore:0, bearStructScore:0, bullConfScore:0, bearConfScore:0,
+                netScore:b.net_score||0, rsi:50, adx:0, atr
+              };
+              sig.rr1=Math.abs(sig.tp1-sig.price)/Math.abs(sig.sl-sig.price)||2;
+              sig.rr2=Math.abs(sig.tp2-sig.price)/Math.abs(sig.sl-sig.price)||3;
+              b.signal=sig;
+              S.signals.unshift(sig);
+              S.lastSig=sig;
+            }
+          }
+          // Also run JS analysis to fill in indicators not in WS payload
+          analyze(S.candles);
+          updateSignalsList();
+        }
+        if(d.forming){
+          S.forming={...d.forming,t:0,e9:S.candles[S.candles.length-1]?.e9,
+            e21:S.candles[S.candles.length-1]?.e21,e50:S.candles[S.candles.length-1]?.e50};
+        }
+        if(d.bid)S.bid=d.bid;if(d.ask)S.ask=d.ask;
+        if(d.levels)S.levels=d.levels;
+        if(d.trade)S.trade=d.trade;
+        if(d.atr)S.atr=d.atr;
+        if(d.regime)S.regime=d.regime;
+        if(d.session)S.session=d.session;
+        tick();
+      }catch(err){console.error('WS parse',err);}
+    };
+    ws.onclose=()=>{
+      S.connected=false;
+      setTimeout(()=>{if(wsRetry<5){wsRetry++;connectWS();}},3000*wsRetry);
+    };
+    ws.onerror=()=>{ws.close();};
+  }catch(e){S.connected=false;}
+}
+
+// ─── DEMO DATA GENERATOR ──────────────────────────────────────────
+function generateDemo(bars=400,base=3260) {
+  const now=Date.now();
+  let price=base,vol_state=0.0003;
+  const data=[];
+  for(let i=bars;i>=0;i--){
+    vol_state=0.0002+0.6*vol_state+0.05*Math.abs(Math.random()-0.5)*0.001;
+    const ret=(Math.random()-0.49)*vol_state+(Math.random()-0.5)*0.0001;
+    price*=(1+ret);
+    const open=price;
+    const move=price*vol_state*2;
+    const high=price+Math.abs(Math.random()*move);
+    const low=price-Math.abs(Math.random()*move);
+    const close=price*(1+(Math.random()-0.5)*vol_state*0.5);
+    const h=Math.max(open,close,high);
+    const l=Math.min(open,close,low);
+    const t=now-(i*5*60*1000);
+    const tDate=new Date(t);
+    const hour=tDate.getUTCHours()+tDate.getUTCMinutes()/60;
+    const volMult=hour>=13&&hour<15.5?3:hour>=7&&hour<9.5?2:hour<7?0.5:1;
+    const vol=Math.floor((Math.random()*80+20)*volMult);
+    // Spikes
+    let fh=h,fl=l,fc=close;
+    if(Math.random()<0.015){const spike=(Math.random()>0.5?1:-1)*price*0.003;fc+=spike;fh=Math.max(h,fc+0.5);fl=Math.min(l,fc-0.5);}
+    data.push({t,o:+open.toFixed(2),h:+fh.toFixed(2),l:+fl.toFixed(2),c:+fc.toFixed(2),v:vol});
+    price=fc;
+  }
+  return data;
+}
+
+// ─── NEWS FETCHING via Claude API ────────────────────────────────
+async function fetchNews() {
+  const btn=document.getElementById('news-refresh');
+  btn.textContent='⏳ Buscando noticias...';
+  btn.disabled=true;
+  const nl=document.getElementById('news-list');
+  nl.innerHTML='<div style="padding:6px;color:#607890;font-size:8px;">Buscando noticias del oro con Claude AI...</div>';
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        messages:[{role:'user',content:`Busca las 5 noticias más recientes de hoy sobre el precio del oro XAU/USD en 2026. Para cada noticia dame: título corto, fuente, impacto en precio (ALTO/MEDIO/BAJO) y si es bullish/bearish para el oro. Responde SOLO en JSON así: {"news":[{"title":"...","source":"...","impact":"HIGH/MED/LOW","sentiment":"BULL/BEAR/NEUT","time":"hace X min"}]}`}]
+      })
+    });
+    const d=await res.json();
+    const text=d.content?.filter(c=>c.type==='text').map(c=>c.text).join('');
+    const match=text.match(/\{[\s\S]*"news"[\s\S]*\}/);
+    if(match){
+      const parsed=JSON.parse(match[0]);
+      renderNews(parsed.news||[]);
+    } else {
+      renderDemoNews();
+    }
+  }catch(e){
+    renderDemoNews();
+  }
+  btn.textContent='🔍 Actualizar noticias';
+  btn.disabled=false;
+}
+
+function renderDemoNews(){
+  const now=new Date();
+  const demoNews=[
+    {title:'Gold holds near record highs above $3200 amid Fed uncertainty',source:'Reuters',impact:'HIGH',sentiment:'BULL',time:'12m'},
+    {title:'Dollar weakens as Treasury yields fall; gold benefits',source:'Bloomberg',impact:'HIGH',sentiment:'BULL',time:'28m'},
+    {title:'China central bank gold reserves rise for 5th consecutive month',source:'FT',impact:'MED',sentiment:'BULL',time:'1h'},
+    {title:'Technical analysis: Gold key support at $3180 holding',source:'Kitco',impact:'MED',sentiment:'BULL',time:'2h'},
+    {title:'Trump tariff threats push safe-haven demand; XAU +0.8%',source:'CNBC',impact:'HIGH',sentiment:'BULL',time:'3h'}
+  ];
+  renderNews(demoNews);
+}
+
+function renderNews(news){
+  const el=document.getElementById('news-list');
+  let html='';
+  for(const n of news){
+    const ic=n.impact==='HIGH'?'news-high':n.impact==='MED'?'news-med':'news-low';
+    const sent=n.sentiment==='BULL'?'🟢':n.sentiment==='BEAR'?'🔴':'⚪';
+    html+=`<div class="news-item">
+      <div class="news-title">${sent} ${n.title}</div>
+      <div class="news-meta">
+        <span class="news-src">${n.source}</span>
+        <span class="news-impact ${ic}">${n.impact}</span>
+        <span>${n.time}</span>
+      </div>
+    </div>`;
+  }
+  el.innerHTML=html;
+}
+
+// ─── CLAUDE AI PANEL ──────────────────────────────────────────────
+const aiHistory=[];
+async function sendAI(userMsg) {
+  const input=document.getElementById('ai-input');
+  const msg=userMsg||input.value.trim();
+  if(!msg)return;
+  input.value='';
+
+  const content=document.getElementById('ai-content');
+  const lastBar=S.candles[S.candles.length-1];
+  const A=S.analysis;
+  const ctx_mkt=lastBar?`Precio XAU/USD: $${lastBar.c?.toFixed(2)} | ATR: ${S.atr?.toFixed(2)} | RSI: ${A.rsi?.toFixed(1)} | ADX: ${A.adx?.toFixed(1)} | MACD: ${A.macd_bull?'BULL':'BEAR'} | Regime: ${A.regime} | Vol: ${A.vol_state} | Session: ${getSession()} | EMA Stack: ${A.ema_bull?'BULL':A.ema_bear?'BEAR':'MIX'} | Bull Score: ${A.bull_score} | Bear Score: ${A.bear_score} | Net: ${A.net_score}${S.lastSig?` | ÚLTIMA SEÑAL: ${S.lastSig.dir} ${S.lastSig.quality} Entry:${S.lastSig.price?.toFixed(2)} SL:${S.lastSig.sl?.toFixed(2)} TP1:${S.lastSig.tp1?.toFixed(2)}`:''}`:
+    'Sin datos de mercado cargados.';
+
+  content.innerHTML+=`<div class="ai-msg"><span class="ai-msg-user">▶ ${msg}</span></div>`;
+  const loadDiv=document.createElement('div');
+  loadDiv.className='ai-loading';
+  loadDiv.innerHTML='<div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div>';
+  content.appendChild(loadDiv);
+  content.scrollTop=content.scrollHeight;
+
+  aiHistory.push({role:'user',content:`[CONTEXTO MERCADO: ${ctx_mkt}]\n\nPregunta: ${msg}`});
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:500,
+        system:`Eres un trader experto en oro XAU/USD estilo Bloomberg. Eres conciso, directo, usas terminología técnica. Das opiniones claras BULL/BEAR/NEUTRAL con razones específicas. Usas datos del mercado en tiempo real. Máximo 4-5 oraciones. No uses markdown, solo texto plano. Fecha: ${new Date().toISOString().slice(0,10)}, mercado 2026.`,
+        messages:aiHistory.slice(-6)
+      })
+    });
+    const d=await res.json();
+    const reply=d.content?.[0]?.text||'Sin respuesta de Claude.';
+    aiHistory.push({role:'assistant',content:reply});
+    loadDiv.remove();
+    content.innerHTML+=`<div class="ai-msg"><span class="ai-msg-claude">◆ ${reply}</span></div>`;
+  }catch(e){
+    loadDiv.remove();
+    content.innerHTML+=`<div class="ai-msg"><span class="ai-msg-sys">Error Claude API. Verifica conexión.</span></div>`;
+  }
+  content.scrollTop=content.scrollHeight;
+}
+
+function aiEnter(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAI();}}
+document.getElementById('ai-input').addEventListener('keydown',aiEnter);
+
+// Auto-analysis on load
+function autoAnalysis(){
+  const bars=S.candles;if(!bars.length)return;
+  const last=bars[bars.length-1];
+  const A=S.analysis;
+  sendAI(`Analiza el oro: precio ${last?.c?.toFixed(2)}, ${getSession()}, regime ${A.regime}. ¿Sesgo y qué esperar?`);
+}
+
+// ─── CONTROLS ─────────────────────────────────────────────────────
+function setTF(tf){
+  S.tf=tf;
+  document.querySelectorAll('.tf-btn').forEach(b=>{
+    b.classList.toggle('active',b.textContent===tf.toUpperCase()||(tf==='1m'&&b.textContent==='1M')||(tf==='5m'&&b.textContent==='5M'));
+  });
+  // If we have WS data, request new TF. Otherwise resample demo data.
+  if(!S.wsData){
+    const base=generateDemo(400,S.candles[S.candles.length-1]?.c||3260);
+    const rs=tf==='15m'?3:tf==='1h'?12:tf==='4h'?48:tf==='D'?288:1;
+    if(rs>1){
+      const resampled=[];
+      for(let i=0;i<base.length;i+=rs){
+        const chunk=base.slice(i,i+rs);
+        resampled.push({
+          t:chunk[0].t,o:chunk[0].o,
+          h:Math.max(...chunk.map(b=>b.h)),
+          l:Math.min(...chunk.map(b=>b.l)),
+          c:chunk[chunk.length-1].c,
+          v:chunk.reduce((s,b)=>s+b.v,0)
+        });
+      }
+      S.candles=resampled;
+    } else {
+      S.candles=base;
+    }
+    S.signals=[];S.lastSig=null;S.viewOff=0;
+    analyze(S.candles);
+    updateSignalsList();
+  }
+}
+
+function toggleInd(ind){
+  S.inds[ind]=!S.inds[ind];
+  document.getElementById('btn-'+ind).classList.toggle('on',S.inds[ind]);
+}
+
+function selectSignal(sig){S.lastSig=sig;S.viewOff=0;updateV61Panel();}
+
+// Mouse events for crosshair
+cChart.addEventListener('mousemove',e=>{
+  const W=cChart.clientWidth;
+  const all=[...S.candles,...(S.forming?[S.forming]:[])];
+  const n=Math.min(S.viewBars,all.length);
+  const bW=(W-PL-PR)/n;
+  const idx=Math.floor((e.offsetX-PL)/bW);
+  if(idx>=0&&idx<n){
+    const visStart=Math.max(0,all.length-n-S.viewOff);
+    const barIdx=visStart+idx;
+    if(barIdx>=0&&barIdx<all.length){
+      S.crosshair=idx;
+      const b=all[barIdx];
+      const info=document.getElementById('crosshair-info');
+      info.style.display='block';
+      info.style.left=e.offsetX+10+'px';
+      const t=b.t?new Date(b.t).toUTCString().slice(5,22):'—';
+      info.innerHTML=`${t}<br>O:${b.o?.toFixed(2)} H:${b.h?.toFixed(2)} L:${b.l?.toFixed(2)} C:${b.c?.toFixed(2)}<br>V:${b.v||0}${b.atr?' ATR:'+b.atr?.toFixed(2):''}`;
+    }
+  }
+});
+cChart.addEventListener('mouseleave',()=>{
+  S.crosshair=-1;document.getElementById('crosshair-info').style.display='none';
+});
+cChart.addEventListener('wheel',e=>{
+  e.preventDefault();
+  if(e.ctrlKey||e.metaKey){S.viewBars=Math.max(20,Math.min(500,S.viewBars+Math.sign(e.deltaY)*10));}
+  else{S.viewOff=Math.max(0,Math.min(S.candles.length-S.viewBars,S.viewOff+Math.sign(e.deltaY)*5));}
+},{passive:false});
+
+// ─── MAIN LOOP ────────────────────────────────────────────────────
+let frameCount=0;
+function tick(){
+  frameCount++;
+  drawChart();
+  updateHeader();
+  if(frameCount%5===0)updateDOM();
+  if(frameCount%3===0)updateV61Panel();
+}
+
+function loop(){
+  tick();
+  setTimeout(loop,500);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────
+function init(){
+  resizeCanvases();
+  window.addEventListener('resize',()=>{resizeCanvases();tick();});
+
+  // Try WS connection
+  connectWS();
+
+  // Load demo data immediately
+  S.candles=generateDemo(400,3265);
+  analyze(S.candles);
+  updateSignalsList();
+
+  // Auto Claude analysis after 2s
+  setTimeout(()=>{
+    if(S.candles.length>0)autoAnalysis();
+  },2000);
+
+  // Fetch news after 3s
+  setTimeout(renderDemoNews,1000);
+
+  loop();
+}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
